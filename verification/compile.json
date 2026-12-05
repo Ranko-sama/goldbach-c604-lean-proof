@@ -1,0 +1,10 @@
+{
+  "phase": "Compile",
+  "exit": 0,
+  "seconds": 6080.788,
+  "threads": 1,
+  "memory_mib": 12000,
+  "source_sha256": "2602012E833191F5263BFCEFDB37FEB58094C91F4922675741EAFA6E21BFA7D9",
+  "source_bytes": 2096549,
+  "olean_bytes": 365692960
+}
