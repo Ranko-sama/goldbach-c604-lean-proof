@@ -1,0 +1,33 @@
+{
+  "source_commit": "dca52dddc884f40980c6b4be1ebf557408ea3cc7",
+  "source_sha256": "cd0cfb8c800e985be7c2283a5b2e1c74ca4aaec79f7fc6b7efe2d099547d8f86",
+  "source_bytes": 2096741,
+  "olean_bytes": 421560928,
+  "lean_version": "4.36.0",
+  "compile": {
+    "exit": 0,
+    "wall_seconds": 8335.286,
+    "evidence": "Contemporaneous local run checkpoint."
+  },
+  "frozen_statement": {
+    "exit": 0,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "evidence": "Contemporaneous local run checkpoint."
+  },
+  "kernel_replay": {
+    "exit": 0,
+    "method": "phased kernel replay",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "constants_rechecked": 9151,
+    "total_ms": 6281962,
+    "log": "replay-stages.log"
+  }
+}

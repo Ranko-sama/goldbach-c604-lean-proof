@@ -1,0 +1,12 @@
+import_ms=38924 declarations=10398
+stage=root_witnesses state=started count=2435
+stage=root_witnesses state=checked count=2435 ms=4409140
+stage=spectrum state=started count=3711
+stage=spectrum state=checked count=3711 ms=841856
+stage=continuous_windows state=started count=1206
+stage=continuous_windows state=checked count=1206 ms=512174
+stage=moments state=started count=294
+stage=moments state=checked count=294 ms=363268
+stage=frozen_statement state=started count=1505
+stage=frozen_statement state=checked count=1505 ms=58563
+proof=checked axioms=[propext, Classical.choice, Quot.sound] total_ms=6281962

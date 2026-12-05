@@ -1,6 +1,6 @@
 # A Lean 4 proof of the C604 prime-reciprocal bound
 
-This repository archives the optimized, kernel-checked proof for Goldbach task `L-goldbach-cut-c604707a57db7f10932a41b7`. The theorem bounds the sum of reciprocal primes for integers between $10^{12}$ and $10^{19}$, inclusive. [Lean proof](lean/Conjectures/Cuts/Taskc604707a57db7f10932a41b7.lean)
+This repository preserves three kernel-checked Lean proofs for Goldbach task `L-goldbach-cut-c604707a57db7f10932a41b7`. The theorem bounds the sum of reciprocal primes for integers between $10^{12}$ and $10^{19}$, inclusive. [Primary Lean proof](lean/Conjectures/Cuts/Taskc604707a57db7f10932a41b7.lean)
 
 $$
 \sum_{\substack{p\le x\\p\ \mathrm{prime}}}\frac{1}{p}
@@ -9,7 +9,19 @@ $$
 
 Here $M=\gamma+\sum_{p\ \mathrm{prime}}(\log(1-1/p)+1/p)$, the Meissel–Mertens constant. [Frozen Lean statement](verification/FrozenC604.lean)
 
-## Verification
+## Verified versions
+
+All three versions passed full Lean compilation, verification against the frozen statement, and local kernel replay. Each proof uses exactly `propext`, `Classical.choice`, `Quot.sound`.
+
+| Version | Source SHA-256 | Lean source | Local verification records |
+| --- | --- | --- | --- |
+| **Primary (latest)** | `2602012e833191f5263bfcefdb37feb58094c91f4922675741eafa6e21bfa7d9` | [Source](lean/Conjectures/Cuts/Taskc604707a57db7f10932a41b7.lean) | [Compile](verification/compile.json) · [Frozen statement](verification/frozen.log) · [Phased replay](verification/replay-stages.log) |
+| Optimization baseline | `2159a0dad0a29bf91cf80948af85c48e0beca194f9f066f2ab87de5ac8e1e381` | [Source](versions/2159a0da/lean/Conjectures/Cuts/Taskc604707a57db7f10932a41b7.lean) | [Compile](versions/2159a0da/verification/compile.json) · [Frozen statement](versions/2159a0da/verification/frozen.log) · [Native mixed replay verdict](versions/2159a0da/verification/replay.log) · [Replay timing](versions/2159a0da/verification/replay.json) |
+| Early verified version | `cd0cfb8c800e985be7c2283a5b2e1c74ca4aaec79f7fc6b7efe2d099547d8f86` | [Source](versions/cd0cfb8c/lean/Conjectures/Cuts/Taskc604707a57db7f10932a41b7.lean) | [Compile and frozen statement record](versions/cd0cfb8c/verification/record.json) · [Phased replay](versions/cd0cfb8c/verification/replay-stages.log) |
+
+The two archived proofs preserve their original source bytes. The early version's compilation and frozen-statement results come from its original run checkpoint. [Checksums for all three versions](SHA256SUMS)
+
+## Primary version verification
 
 Lean 4.36.0 compiled the proof on a Ryzen 5 5600 under Windows with `-j1 -M12000 --tstack=65536`. The frozen-statement check and phased kernel replay verified exactly the axioms `propext`, `Classical.choice`, and `Quot.sound`. The phased replay rechecked 6,880 declarations in the target's dependency closure.
 
@@ -21,7 +33,7 @@ Lean 4.36.0 compiled the proof on a Ryzen 5 5600 under Windows with `-j1 -M12000
 
 The verified proof source contains 2,096,549 bytes with LF line endings. [SHA-256 checksum](SHA256SUMS)
 
-## Reproduce
+## Reproduce the primary version
 
 Run these commands in Bash from the root of this repository with Git, sha256sum, and Lean's `elan` toolchain manager available. The commands use a fresh checkout of the pinned Goldbach project. Its manifest locks Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. [Pinned Goldbach project](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/99902c2bc14b6f097f42b8fc63f0ecc4a78bc697/lean)
 
