@@ -1,0 +1,220 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,fontspec,xeCJK,geometry,hyperref}
+\geometry{left=25mm,right=25mm,top=22mm,bottom=22mm}
+\setmainfont{Times New Roman}
+\setCJKmainfont[BoldFont=SimHei]{SimSun}
+\setCJKsansfont{SimHei}
+\setCJKmonofont{SimSun}
+\setmonofont{Consolas}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black}
+\renewcommand{\baselinestretch}{1.08}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\id}[1]{\texttt{\small #1}}
+\newcommand{\lead}[1]{\par\addvspace{4pt}\noindent\textbf{#1}\quad}
+\newcommand{\sublead}[1]{\par\noindent\textbf{#1}\quad}
+\newcommand{\qed}{\ifmmode\quad\square\else{\unskip\nobreak\hfil\penalty50\hskip1.2em\hbox{}\nobreak\hfil\(\square\)\parfillskip=0pt\finalhyphendemerits=0\par}\fi}
+\newcommand{\sect}[1]{\section{#1}}
+\newcommand{\paperhead}[2]{\begin{center}{\LARGE\bfseries #1\par}\vspace{5pt}{\large #2\par}\end{center}\vspace{4pt}}
+\renewcommand{\refname}{参考文献与形式化材料}
+\hypersetup{pdftitle={素数倒数和在十的十二次方至十九次方之间的显式上界}}
+\begin{document}
+\paperhead{素数倒数和在 \(10^{12}\) 至 \(10^{19}\) 之间的显式上界}{基于紧支撑平滑与零点区间证书的证明}
+\sublead{摘要}设 \(M\) 为 Meissel–Mertens 常数，\(E(x)=\sum_{p\le x}p^{-1}-\log\log x-M\)。结合 Büthe 与 Broadbent 等人的显式估计，一次 Abel 分部求和即得 \(E(x)\log x\le5.1469\cdot10^{-6}\)（实数 \(x\ge10^{12}\)）。本文给出另一条经 Lean 形式化的证明，在指定整数区间 \(10^{12}\le n\le10^{19}\) 验证 \(E(n)\log n\le6.836\cdot10^{-6}\)。我们以八个平移的紧支撑窗口保留低位零点的振荡相消，以短区间筛界补偿平滑造成的端点损失，再用覆盖 \(373\,200\) 个正零点纵坐标区间和 \(505\,000\) 个对数网格单元的整数证书控制误差。形式化证明的解析估计调用锁定依赖库提供的黎曼 \(\zeta\) 函数临界线定理。
+\sublead{关键词}素数倒数和，Mertens 第二定理，Chebyshev 函数，黎曼 \(\zeta\) 函数，计算机辅助证明
+
+\sect{问题与结论}
+下文 \(p\) 均遍历素数，\(\log\) 表自然对数。记
+\[
+ M=\gamma+\sum_p\left[\log(1-1/p)+1/p\right],\quad
+ H(x)=\sum_{p\le x}\frac1p,\quad E(x)=H(x)-\log\log x-M .
+\]
+因通项为 \(O(p^{-2})\)，定义 \(M\) 的素数级数绝对收敛。Mertens 第二定理表明 \(E(x)\to0\)。本文所验证的冻结命题指定了以下区间及单侧系数。
+
+\lead{定理 1}对一切满足 \(10^{12}\le n\le 10^{19}\) 的整数 \(n\)，均有
+\begin{equation}
+ H(n)\le\log\log n+M+\frac{\kappa}{\log n},\qquad
+ \kappa=6836\cdot 10^{-9} . \label{eq:target}
+\end{equation}
+
+\lead{由已有文献推出的上界}令 \(Y=e^{30}\)。Broadbent 等人 \cite[定理 2(ii)、表 4]{bfknw} 在 \(\log x_0=30,\ \ell=1\) 时给出 \(|E(x)|\log x\le1.2469\cdot10^{-6}\) 对一切 \(x\ge Y\) 成立。对 \(10^{12}\le x\le Y\)，记 \(A(t)=t-\vartheta(t)\)，其中 \(\vartheta(t)=\sum_{p\le t}\log p\)。由 Büthe \cite[定理 2，式 (1.6)--(1.7)]{buthe}，在 \([x,Y]\subset[1423,10^{19}]\) 上有 \(0\le A(t)\le1.95\sqrt t\)。取 \(w(t)=1/(t\log t)\)、\(s(t)=\sqrt t\,w(t)\)。在 \((x,Y]\) 上对 \(d(\vartheta(t)-t)\) 分部积分，因 \(-w'\ge0\)，得到
+\begin{align*}
+ E(x)-E(Y)
+ &= -A(x)w(x)+A(Y)w(Y)+\int_x^Y A(t)(-w'(t))\,dt\\
+ &\le 1.95\left(s(Y)+\int_x^Y\sqrt t\,(-w'(t))\,dt\right)\\
+ &=1.95\left(s(x)+\frac12\int_x^Y\frac{dt}{t^{3/2}\log t}\right)
+ \le 3.9s(x).
+\end{align*}
+末步用 \(\log t\ge\log x\) 及 \(\int_x^\infty t^{-3/2}\,dt=2/\sqrt x\)。乘以 \(\log x\)，利用 \(\log x\le\log Y\) 与 \(x\ge10^{12}\)，得 \(E(x)\log x\le1.2469\cdot10^{-6}+3.9/\sqrt x\le5.1469\cdot10^{-6}\)。结合 \(x\ge Y\) 的界，此式对所有实数 \(x\ge10^{12}\) 成立，无条件地推出定理 1。\qed
+
+\lead{形式化证明的贡献}第 2--4 节构造并估计八窗口零点和，用端点补偿与整数证书独立核验冻结命题的低段 \(10^{12}\le n<10^{13}\)。第 5 节给出证书的核验方法，再与已有的中、高段形式化结果拼接。
+
+本文所用的 RH 指黎曼 \(\zeta\) 函数的所有非平凡零点 \(\rho\) 均满足 \(\Re\rho=1/2\)。第 2 节在符号积分界与所用的 Schoenfeld 估计中调用 RH。第 3 节用 RH 将带重零点和写成关于 \(\log n\) 的实振荡和，并控制遗漏零点与高零点尾部；第 5 节拼接高段时也使用 RH。在锁定的 Lean 工程中，定理 \id{riemannHypothesis} 由 \id{New.zeta\_zeros\_on\_line New.grh} 导出并作为这些估计的输入；冻结的最终声明仅量化整数 \(n\) 及其区间范围 \cite{cert}。
+
+\sect{由 Abel 分部求和到 \texorpdfstring{\(\psi(n)-n\)}{ψ(n)-n}}
+令 \(\Lambda\) 为 von Mangoldt 函数，\(\psi(x)=\sum_{m\le x}\Lambda(m)\)，\(\vartheta(x)=\sum_{p\le x}\log p\)，\(D(x)=\psi(x)-\vartheta(x)\)，置
+\[
+ w(x)=\frac1{x\log x},\qquad
+ g(x)=-w'(x)=\frac{1+\log x}{x^2\log^2 x},\qquad
+ s(x)=\sqrt x\,w(x).
+\]
+
+\lead{引理 2}若 \(10^{12}\le x\le 10^{13}\)，则
+\begin{equation}
+ E(x)\le(\psi(x)-x)w(x)+1.0208\,s(x). \label{eq:transfer}
+\end{equation}
+
+\lead{证明}在 \((x,y]\) 上将 \(w\) 对 \(d(\vartheta(t)-t)\) 分部积分，令 \(y\to\infty\) 并代入 \(\vartheta=\psi-D\)，得
+\[
+ E(x)=(\psi(x)-x)w(x)-D(x)w(x)+\int_x^\infty D(t)g(t)\,dt-\int_x^\infty(\psi(t)-t)g(t)\,dt.
+\]
+端点项 \(-D(x)\) 与积分项 \(+D(t)\) 异号，上下界分离估计可保留平方素数项的主要抵消。取 \(e_0=0.0077\)；由 \cite{cert} 的 \id{sqrt\_relative\_0077} 与 \id{separated\_power\_bounds}（以 \(|\psi(\sqrt t)-\sqrt t|\le e_0\sqrt t\) 为输入，并分计三次及更高素数幂），对一切 \(t\ge 10^{12}\) 有
+\begin{align*}
+ (1-e_0)\sqrt t+0.966\,t^{1/3}&\le D(t),\\
+ D(t)&\le (1+e_0+0.00103)\sqrt t+1.034\,t^{1/3}.
+\end{align*}
+经正核积分比较（\id{sqrt\_integral\_sharp}、\id{cube\_integral} 及端点界），平方根项的积分不超过 \((437/225)s(x)\)，立方根项扣去相应端点项后的净代价不超过 \(0.00585\,s(x)\)。对于剩余符号积分，源码将 \id{riemannHypothesis} 传入 \id{P7Bee.SPT.finite\_bound}，给出 \(-\int_x^y(\psi(t)-t)g(t)\,dt\le 0.048(s(x)+s(y))\)。令 \(y\to\infty\)，合并各项系数得
+\[
+ (1+e_0+0.00103)\frac{437}{225}-(1-e_0)+0.00585+0.048
+ =1.02072782\ldots<1.0208 ,
+\]
+从而证得式 \eqref{eq:transfer}。\qed
+
+由此，低段证明归约至对一切整数 \(10^{12}\le n<10^{13}\) 验证
+\begin{equation}
+ \frac{\psi(n)-n}{\sqrt n}\le \kappa\sqrt n-1.0208 . \label{eq:psi}
+\end{equation}
+事实上，将式 \eqref{eq:psi} 同乘 \(s(n)>0\) 并代入式 \eqref{eq:transfer}，两处 \(1.0208\,s(n)\) 正好抵消。在左端点 \(n=10^{12}\) 处，式 \eqref{eq:psi} 仅容许 \((\psi(n)-n)/\sqrt n\le 5.8152\)，这正是下文保留零点振荡相消的动机。
+
+\sect{端点补偿与八个窗口}
+\sublead{单窗口端点补偿}取整数 \(0<a\le n\le z\)，满足 \(a<z\) 且 \(n\le 2a\)。令 \(L_*\ge\log n\)、\(d=n-a\)，定义在 \([a,z]\) 上由 \(1\) 降至 \(0\) 的三次平滑权重及其加权和
+\[
+ h_{a,z}(m)=\frac{(a/m)^3-(a/z)^3}{1-(a/z)^3},\qquad
+ V(a,z)=\psi(a)+\sum_{a<m\le z}\Lambda(m)h_{a,z}(m).
+\]
+在 \(\psi(n)-V(a,z)\) 中，\(m>n\) 的贡献非正；对 \(a<m\le n\)，由 \(t\mapsto(a/t)^3\) 在 \([a,m]\) 上的导数绝对值至多为 \(3/a\)，有
+\[
+ \psi(n)-V(a,z)
+ \le \sum_{a<m\le n}\Lambda(m)\bigl(1-h_{a,z}(m)\bigr)
+ \le \frac{3}{a(1-(a/z)^3)}\sum_{a<m\le n}(m-a)\Lambda(m).
+\]
+对每个 \(a\le b<n\) 均有 \(n\le 2b\)，短区间筛界 \id{short\_sum\_log} 给出 \(\sum_{b<m\le n}\Lambda(m)\le (L_*/30)(3.45(n-b)+166000)\)。将此界对整数 \(b=a,\ldots,n-1\) 求和（每个 \(a<m\le n\) 恰计入 \(m-a\) 次），即得 \id{right\_selberg\_log} 的端点补偿：
+\begin{equation}
+ \psi(n)\le V(a,z)+
+ \frac{3}{a(1-(a/z)^3)}\,\frac{L_*}{30}
+ \left(3.45\,\frac{d(d+1)}2+166000d\right). \label{eq:endpoint}
+\end{equation}
+
+对 \(j=0,\ldots,7\)，取八个平移窗口参数
+\[
+ e_j=3+4j,\quad c_j=(9000000/9000001)^{e_j},\quad
+ a_j=\lfloor nc_j\rfloor,\quad z_j=a_j+\lceil a_j/150000\rceil.
+\]
+简记 \(c=c_j,\ a=a_j,\ z=z_j\)。由 \(0.999996\le c\le 1\)、\(n\ge 10^{12}\) 及 \(nc-1<a\le nc\)，可得 \(a\le n\le z\)、\(n\le 2a\) 及 \(150003n\le 150005a\)；又因 \(a/z\le 150000/150001\)，有 \(3/(1-(a/z)^3)\le 150003\)，故式 \eqref{eq:endpoint} 首因子不超过 \(150005/n\)。代入 \(d\le n(1-c)+1\) 并利用 \(1/n\le 10^{-12}\)，端点补偿至多为 \((L_*/30)(nS(c)+D(c))\)，其中
+\begin{align*}
+ S(c)&=150005\cdot 3.45(1-c)^2/2,\\
+ D(c)&=150005(3\cdot 3.45/2+166000)(1-c)
+           +150005(3.45+166000)/10^{12}.
+\end{align*}
+记 \(Z(a,z)\) 为该窗口显式公式中取实部的带重数零点和（\id{normedZeroSum}）。由引理 \id{compact\_upper}，\(V(a,z)-a\le (z-a)/2-Z(a,z)\)；结合 \(a\le nc\) 与 \(z-a\le a/150000+1\)，得 \((z-a)/2+a-n\le nB(c)+1/2\)，其中 \(B(c)=c/300000+c-1\)。两界相加，单个窗口给出
+\[
+ \psi(n)-n\le n\bigl(B(c)+L_* S(c)/30\bigr)
+     +\frac12+\frac{L_*}{30}D(c)-Z(a,z).
+\]
+
+\lead{八窗口平均与零点谱和}分别对八个 \(B(c_j)\)、\(S(c_j)\) 与 \(D(c_j)\) 取算术平均。\id{selberg\_eight\_log} 以有理数算术验证了三项平均的上界，代入得 \(\psi(n)-n\le nA(L_*)+J(L_*)-\frac18\sum_{j=0}^7 Z(a_j,z_j)\)，其中
+\[
+ A(L_*)=\frac{18055507}{12500000000000}
+       +\frac{L_*}{30}\frac{11915641}{10000000000000},\qquad
+ J(L_*)=\frac12+\frac{L_*}{30}\frac{47036333}{1000}.
+\]
+记 \(x=\log n\)。对每个非平凡零点 \(\rho\)，平滑显式公式的窗口系数为
+\[
+ W(a,z;\rho)=
+ \frac{3\bigl(1-\exp((\rho-3)\log(z/a))\bigr)}
+ {\rho(3-\rho)(1-(a/z)^3)} .
+\]
+在 \id{psi\_spectral\_log8} 中使用 RH，置 \(\rho_t=1/2+it\) 并提出 \(\sqrt n\)，定义保留八窗口相位的合成核
+\[
+ F_n(t)=\frac18\sum_{j=0}^{7}
+  \sqrt{a_j/n}\,\exp\bigl(it\log(a_j/n)\bigr)W(a_j,z_j;\rho_t).
+\]
+将共轭零点对 \(1/2\pm it\) 合并，在归一化的 \(\psi\) 上界中即产生振荡项 \(-2\Re\bigl(F_n(t)e^{itx}\bigr)\)。
+
+\lead{零点证书与遗漏重数}取 \(T=245\,000\)。在 \((14,T]\) 内检测 Hardy \(Z\) 函数的符号变化，由连续性与互不重叠的区间得到 \(373\,200\) 个不同的正零点纵坐标。前 \(10\,142\) 个区间取自已认证前缀，其余区间端点由 Riemann--Siegel 估计与整数舍入界核对。带重数的正零点计数在 \(T\) 处小于 \(373\,216\)，故至多为 \(373\,215\)。令 \(S\) 包含各区间选出的一枚零点及其共轭，记 \(m_\rho\) 为 \(\rho\) 的重数，\(\nu_\rho=m_\rho-\mathbf1_S(\rho)\)。在双侧区域 \(0<|\Im\rho|\le T\) 内，\(\sum\nu_\rho\le 2(373\,215-373\,200)=30\)。选中零点的额外重数也计入该和。
+
+还须控制这 \(30\) 个重数可能落在低处所带来的误差。RH 下的逆平方和公式给出 \(\sum_\rho m_\rho/|\rho|^2\le0.046191418\)。高度不超过 \(10\,000\) 的已选前缀至少贡献 \(0.04592488\)，而 \(10\,000<|\Im\rho|\le10^9\) 的零点至少贡献 \(0.00026613\)。两部分互不相交，故剩余低零点满足
+\[
+ \sum_{|\Im\rho|\le10\,000}\frac{\nu_\rho}{|\rho|^2}
+ \le0.046191418-0.04592488-0.00026613=0.000000408.
+\]
+由 \((1/r-1/5000)^2\ge0\)，对 \(r>0\) 有 \(1/r\le1/10000+2500/r^2\)。对低处取 \(r=|\rho|\) 使用此式，对 \(10\,000<|\Im\rho|\le T\) 直接用 \(1/|\rho|\le1/10000\)，即得
+\[
+ \sum_{0<|\Im\rho|\le T}\frac{\nu_\rho}{|\rho|}
+ \le \frac{30}{10000}+2500(0.000000408)=\frac{30}{10000}+0.00102 .
+\]
+八窗口系数满足 \(|F_n(\Im\rho)|\le1.000021/|\rho|\)，于是遗漏重数的总代价至多为 \(1.000021(30/10000+0.00102)\)（\id{OmittedInverse.finite\_low}、\id{finite\_inverse} 与 \id{finite\_spill}，见 \cite{cert}）。
+
+\lead{高零点尾部}对 \(|\Im\rho|>T\) 的正、负双侧尾部，先在近段对八窗口系数的变差作分部求和，再将纵坐标从 \(6\,519\,000\) 至 \(99\,993\,000\) 按长度 \(18\,000\) 分块求和，最后以衰减界控制无穷尾，总尾部代价不超过 \(2.607355\) \cite{cert}。
+
+将八窗口上界同除以 \(\sqrt n\)，由 \id{psi\_of\_selected\_log8} 可知：只需对每个认证区间内任取的纵坐标 \(t_i\) 证明
+\begin{align}
+ -2\sum_{i=1}^{373200}\Re\bigl(F_n(t_i)e^{it_i x}\bigr)+2.607355
+ &+1.000021(30/10000+0.00102)+1.0208 \nonumber\\[-2pt]
+ &+J(L_*)e^{-x/2}+(A(L_*)-\kappa)e^{x/2}\le 0, \label{eq:grid}
+\end{align}
+取 \(t_i\) 为实际零点纵坐标整理即得式 \eqref{eq:psi}。
+
+\sect{从有限样本到连续区间}
+记第 \(i\) 个零点区间的中心与半径分别为 \(c_i\)、\(r_i\)（以纵坐标为单位），并以中心处的定点复振幅 \(b_i\)（源码中的 \id{primaryAmp}，含共轭配对因子 \(-2\)，以固定宽度 \(h=\log(1+1/150000)\) 近似窗口并对八个相位 \(\exp(-ie_j c_i/9000000)\) 取平均）构成三角和
+\[
+ T(x)=\sum_{i=1}^{373200}\Re(b_i e^{ic_i x}).
+\]
+记 \(m_i\) 为八窗口平均的定点复振幅之模的向上舍入界（\id{groupedMag}），此处的振幅尚未乘共轭配对因子 \(-2\)。证书核验了将 \(t_i\) 替换为 \(c_i\) 所需的三个汇总上界（含振幅冻结与定点舍入误差 \(\mathrm{rowError}_i\)）：
+\[
+ \sum_i m_i r_i\le 0.006364521,\quad
+ \sum_i m_i r_i^2\le 0.000007988892,\quad
+ \sum_i\mathrm{rowError}_i\le 0.00012 .
+\]
+依次记上述三个上界为 \(d_1,d_2,d_3\)，并置
+\begin{align*}
+ Q(x,L_*)={}&(0.6+1.5x+14.4)d_1+x^2d_2+d_3
+       +1.000021(30/10000+0.00102)\\
+ &+1.0208+J(L_*)e^{-x/2}+(A(L_*)-\kappa)e^{x/2}.
+\end{align*}
+逐区间相位估计表明，式 \eqref{eq:grid} 的左端不超过 \(T(x)+Q(x,L_*)+2.607355\)；由于半径 \(r_i\) 在求和前已逐项乘入对应振幅 \(m_i\)，汇总误差保持足够紧致。
+
+\lead{有限证书与三次插值}令步长 \(\Delta=(48/5)2^{-21}\)，网格节点 \(x_j=144/5+\Delta(j-256001)\)。证书给出 \(505\,003\) 个实样本 \(D_j\)，满足
+\[
+ |T(x_j)-D_j|\le \eta=0.0501+4(0.0000021).
+\]
+区间单元 \([x_{i+1},x_{i+2}]\)（\(0\le i<505\,000\)）完整覆盖低段所需的全部 \(\log n\)。在每个单元上均有常数 \(L_*\ge x\) 与 \(b\ge Q(x,L_*)\)，使得取 \((u,v,w,z)=(D_i,D_{i+1},D_{i+2},D_{i+3})\) 时满足
+\[
+ \max\left(v,\,w,\,\frac{-2u+15v+6w-z}{18},\,
+                   \frac{-u+6v+15w-2z}{18}\right)+b\le -2.705 .
+\]
+上述四数恰为四点三次插值多项式在中间单元上的 Bernstein 控制值：因基函数非负且和为 \(1\)，该上界对整个单元恒成立；又每个内部控制值的系数绝对值之和为 \(4/3\)，故样本误差至多贡献 \(4\eta/3\)。在局部坐标 \(s\in[0,1]\)（四节点位于 \(-1,0,1,2\)）下，插值余项因子不超过 \(\max_{s\in[0,1]}|(s+1)s(s-1)(s-2)|/4!=3/128\)。证书另验证了 \((5/2^{21})^4\sum_i |b_i|c_i^4\le 0.095621\)，故 \(T(x_{i+1}+\Delta s)\) 关于 \(s\) 的四阶导数的绝对值不超过 \((48/25)^4\,0.095621\)。汇总各项，式 \eqref{eq:grid} 的左端至多为
+\begin{equation}
+ -2.705+2.607355+\tfrac43\eta+\tfrac3{128}(48/25)^4\,0.095621
+ =-0.00037803721984<0. \label{eq:slack}
+\end{equation}
+由此证得式 \eqref{eq:psi}，低段证明完结。
+
+\sect{证书核验、区间接合与形式化}
+\sublead{有限计算如何进入证明}样本值精度与控制值上界作为两项独立义务进入内核验证。前者从零点区间中心出发，经定点振幅、频率插值与离散 Fourier 变换求得样本：借助二次相位恒等式 \(2kj=k^2+j^2-(k-j)^2\) 将变换化为整数卷积，实、虚部分量按 \(104\) 位分栏打包，并以保护位和范围检查保证解包结果与逐栏运算一致。后者以定点矩形界核验各单元的四个控制值，由 \id{rectangleCheckQ14\_windowCover} 将分块验证推广到全部单元，再由 \id{assigned\_q14\_245} 接入连续插值引理。节点数据可压缩存储，真正参与形式推理的是带误差界的不等式。
+
+振幅的一、二、四阶统计量与质量、半径、倒数、漂移界则直接对区间列表求和。优化基线将新增的 \(777\) 个数据块每四块归为一组（空尾块补齐为 \(195\) 组），逐组在内核验证整数上界并叠加已有前缀，再由 \id{raw245Actual} 将所得七个不等式交付 \id{Final245.checkedClaim}；式 \eqref{eq:slack} 中的 \(0.095621\) 与 \(0.0501\) 均可沿该链条溯源。完整零点、振幅、网格证书及算法收录于 \cite{cert}。
+
+\lead{定理 1 的其余区间}记 \(F(x)=\log\log x+M+\kappa/\log x\)。由已有模块 \cite{middle}，对 \(10^{13}<x\le 10^{15}\) 有 \(\sum_{p<x}1/p\le F(x)\)。对整数 \(10^{13}\le n<10^{15}\)，取 \(x\in(n,n+1)\) 使左端恒等于 \(H(n)\)，令 \(x\downarrow n\) 并利用 \(F\) 的连续性即得 \(H(n)\le F(n)\)；而 \(n=10^{15}\) 为合数，直接取 \(x=n\) 即可。对于高段 \(10^{15}<n\le 10^{19}\)，\id{frozen\_of\_low\_10208} 将工程定理 \id{riemannHypothesis} 传入 \id{mertens\_upper\_high\_tail}，给出 \(n\ge 22\cdot 10^{12}\) 时的 \(E(n)\le\kappa/\log n\)，完整覆盖尾段。与低段拼合，定理 1 得证。\qed
+
+\lead{可复核版本}本文按源码 SHA-256 以 \id{2159a0da} 开头的优化基线报告声明名与数据组织。完整源码依次导入两个社区 cut 模块及 \id{ZetaZeroCountExplicit}；Lean 4.36.0 的冻结声明核对与本地内核回放记录均仅依赖 \id{propext}、\id{Classical.choice}、\id{Quot.sound} 三项标准公理。个人归档另收录后续优化版 \id{2602012e} 的独立复验记录 \cite{cert}。本文结果对应上述可复核的本地核验；基线在项目平台的一次核验因编译时限结束。
+
+\begin{thebibliography}{9}\small
+\bibitem{buthe} J. Büthe. \emph{An analytic method for bounding \(\psi(x)\)}. Math. Comp. 87 (2018), 1991--2009. \href{https://doi.org/10.1090/mcom/3264}{doi:10.1090/mcom/3264}.
+\bibitem{bfknw} S. Broadbent, A. Fiori, H. Kadiri, N. Ng and K. Wilk. \emph{Bounds for Mertens Sums}. 2026. \href{https://arxiv.org/abs/2608.01498}{arXiv:2608.01498}.
+\bibitem{cert} Ranko-sama 及 Goldbach 项目贡献者. \emph{A Lean 4 proof of the C604 prime-reciprocal bound}. \href{https://github.com/Ranko-sama/goldbach-c604-lean-proof/tree/f325bceb706fbcf2edd5592f0912b23734302077/versions/2159a0da}{本文所用的源码与核验记录}；\href{https://github.com/Ranko-sama/goldbach-c604-lean-proof/tree/f325bceb706fbcf2edd5592f0912b23734302077}{三个版本的归档与复验步骤}。源码注明整数 Fourier 与插值方法参考 Crescent12138 的 Goldbach circle toolkit。
+\bibitem{middle} Goldbach 项目. \emph{Explicit upper reciprocal-prime bound on \(10^{13}<x\le10^{15}\)}. \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/99902c2bc14b6f097f42b8fc63f0ecc4a78bc697/lean/Conjectures/Cuts/Task7beeddf299b6c1a134d9ee3f.lean}{锁定依赖 Task7beeddf2 与高段估计}.
+\end{thebibliography}
+\end{document}
