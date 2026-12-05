@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,geometry,hyperref}
+\usepackage{iftex}
+\ifPDFTeX\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+  \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\fi
+\geometry{left=28mm,right=28mm,top=24mm,bottom=25mm}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,pdfdisplaydoctitle=true}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\id}[1]{{\small\texttt{#1}}}
+\newcommand{\lead}[1]{\par\addvspace{4pt}\noindent\textbf{#1}\enspace}
+\newcommand{\sublead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\qed}{\ifmmode\quad\square\else\unskip\nobreak\hfill\(\square\)\fi}
+\newcommand{\sect}[1]{\section{#1}}
+\newcommand{\paperhead}[2]{\begin{center}{\LARGE\bfseries #1\par}\vspace{6pt}{\large #2\par}\end{center}\vspace{5pt}}
+\renewcommand{\refname}{References and formal verification materials}
+\hypersetup{pdftitle={An Explicit Upper Bound for the Sum of Reciprocals of Primes}}
+\begin{document}
+\paperhead{An Explicit Upper Bound for the Sum of Reciprocals of Primes}{A certified window estimate for \(10^{12}\le n\le 10^{19}\)}
+\sublead{Abstract.}Let \(M\) be the Meissel--Mertens constant and \(E(x)=\sum_{p\le x}p^{-1}-\log\log x-M\). Combining explicit estimates of B{\"u}the and of Broadbent et al.\ by partial summation gives \(E(x)\log x\le5.1469\cdot10^{-6}\) for all real \(x\ge10^{12}\). We give a separate proof, formalized in Lean, of the prescribed bound \(E(n)\log n\le6.836\cdot10^{-6}\) for integers \(10^{12}\le n\le10^{19}\). Eight shifted, compactly supported windows retain cancellation among low zeros. A short-interval sieve compensates for the loss of weight at the endpoints. Integer certificates control the errors over \(373\,200\) intervals for positive zero ordinates and \(505\,000\) cells on a logarithmic grid. The analytic estimates in the formalized proof invoke a critical-line theorem for the Riemann zeta function from the pinned library.
+\sublead{Keywords.}Reciprocals of primes, Mertens' second theorem, Chebyshev functions, Riemann zeta function, computer-assisted proof.
+
+\sect{The bound and its relation to earlier estimates}
+The letter \(p\) runs over primes, and \(\log\) is the natural logarithm. Write
+\[
+ M=\gamma+\sum_p\left[\log(1-1/p)+1/p\right],\quad
+ H(x)=\sum_{p\le x}\frac1p,\quad E(x)=H(x)-\log\log x-M .
+\]
+The series defining \(M\) converges absolutely because its summand is \(O(p^{-2})\). Mertens' second theorem gives \(E(x)\to0\). The frozen statement specifies the following range and one-sided constant.
+
+\lead{Theorem 1.}For every integer \(n\) with \(10^{12}\le n\le10^{19}\),
+\begin{equation}
+ H(n)\le\log\log n+M+\frac{\kappa}{\log n},\qquad
+ \kappa=6836\cdot 10^{-9} . \label{eq:target}
+\end{equation}
+
+\lead{A bound from the literature.}Set \(Y=e^{30}\). Broadbent et al.~\cite[Theorem~2(ii), Table~4]{bfknw} give \(|E(x)|\log x\le1.2469\cdot10^{-6}\) for all \(x\ge Y\), on taking \(\log x_0=30\) and \(\ell=1\). For \(10^{12}\le x\le Y\), write \(A(t)=t-\vartheta(t)\), where \(\vartheta(t)=\sum_{p\le t}\log p\). By B{\"u}the \cite[Theorem~2, eqs.~(1.6)--(1.7)]{buthe}, \(0\le A(t)\le1.95\sqrt t\) throughout \([x,Y]\subset[1423,10^{19}]\). Set \(w(t)=1/(t\log t)\) and \(s(t)=\sqrt t\,w(t)\). Partial summation against \(d(\vartheta(t)-t)\) on \((x,Y]\), using \(-w'\ge0\), gives
+\begin{align*}
+ E(x)-E(Y)
+ &= -A(x)w(x)+A(Y)w(Y)+\int_x^Y A(t)(-w'(t))\,dt\\
+ &\le 1.95\left(s(Y)+\int_x^Y\sqrt t\,(-w'(t))\,dt\right)\\
+ &=1.95\left(s(x)+\frac12\int_x^Y\frac{dt}{t^{3/2}\log t}\right)
+ \le 3.9s(x).
+\end{align*}
+The last step uses \(\log t\ge\log x\) and \(\int_x^\infty t^{-3/2}\,dt=2/\sqrt x\). Multiply by \(\log x\). Since \(\log x\le\log Y\) and \(x\ge10^{12}\), we obtain \(E(x)\log x\le1.2469\cdot10^{-6}+3.9/\sqrt x\le5.1469\cdot10^{-6}\). Together with the bound for \(x\ge Y\), this holds for every real \(x\ge10^{12}\) and implies Theorem~1 unconditionally.\qed
+
+\lead{The formalized proof.}Sections~2--4 give an independent verification on \(10^{12}\le n<10^{13}\). They bound a sum over zeros for eight windows, compensating for endpoint losses and certifying the numerical inequalities by integer arithmetic. Section~5 explains the certificate checks and joins the result to existing formalized bounds on the middle and upper ranges.
+
+Here RH means that every nontrivial zero \(\rho\) of the Riemann zeta function satisfies \(\Re\rho=1/2\). Section~2 invokes RH for a signed integral and for a Schoenfeld estimate. Section~3 uses it to express the zero sum, with multiplicities, as a real oscillatory sum in \(\log n\), and to bound omitted zeros and the high tail. Section~5 uses it on the upper range. In the pinned Lean project, \id{New.zeta\_zeros\_on\_line New.grh} supplies the theorem \id{riemannHypothesis} passed to these estimates. The final frozen declaration quantifies over \(n\) and its range \cite{cert}.
+
+\sect{From partial summation to \texorpdfstring{\(\psi(n)-n\)}{psi(n) minus n}}
+Let \(\Lambda\) denote the von Mangoldt function. Write \(\psi(x)=\sum_{m\le x}\Lambda(m)\), \(\vartheta(x)=\sum_{p\le x}\log p\), and \(D(x)=\psi(x)-\vartheta(x)\). Set
+\[
+ w(x)=\frac1{x\log x},\qquad
+ g(x)=-w'(x)=\frac{1+\log x}{x^2\log^2 x},\qquad
+ s(x)=\sqrt x\,w(x).
+\]
+
+\lead{Lemma 2.}If \(10^{12}\le x\le10^{13}\), then
+\begin{equation}
+ E(x)\le(\psi(x)-x)w(x)+1.0208\,s(x). \label{eq:transfer}
+\end{equation}
+
+\lead{Proof.}Integrate \(w\) against \(d(\vartheta(t)-t)\) by parts on \((x,y]\). Let \(y\to\infty\) and substitute \(\vartheta=\psi-D\) to obtain
+\[
+ E(x)=(\psi(x)-x)w(x)-D(x)w(x)+\int_x^\infty D(t)g(t)\,dt-\int_x^\infty(\psi(t)-t)g(t)\,dt.
+\]
+The endpoint term in \(D(x)\) and the integral in \(D(t)\) have opposite signs. Applying lower and upper bounds separately preserves most of the cancellation from prime squares. Set \(e_0=0.0077\). The estimates \id{sqrt\_relative\_0077} and \id{separated\_power\_bounds} in \cite{cert} use \(|\psi(\sqrt t)-\sqrt t|\le e_0\sqrt t\) and treat cubes and higher prime powers separately. For all \(t\ge10^{12}\) they give
+\begin{align*}
+ (1-e_0)\sqrt t+0.966\,t^{1/3}&\le D(t),\\
+ D(t)&\le (1+e_0+0.00103)\sqrt t+1.034\,t^{1/3}.
+\end{align*}
+Integrating against the positive kernel bounds the integral of the square-root term with unit coefficient by \((437/225)s(x)\). The cube-root terms, including their endpoint contribution, cost at most \(0.00585\,s(x)\) in total. These comparisons are \id{sqrt\_integral\_sharp}, \id{cube\_integral} and the corresponding endpoint estimates. For the remaining signed integral, \id{P7Bee.SPT.finite\_bound} takes \id{riemannHypothesis} as input and gives \(-\int_x^y(\psi(t)-t)g(t)\,dt\le0.048(s(x)+s(y))\) after simplification. Letting \(y\to\infty\) gives the coefficient
+\[
+ (1+e_0+0.00103)\frac{437}{225}-(1-e_0)+0.00585+0.048
+ =1.02072782\ldots<1.0208 ,
+\]
+and proves \eqref{eq:transfer}.\qed
+
+It therefore suffices to prove that for integers \(10^{12}\le n<10^{13}\),
+\begin{equation}
+ \frac{\psi(n)-n}{\sqrt n}\le \kappa\sqrt n-1.0208 . \label{eq:psi}
+\end{equation}
+Indeed, multiply \eqref{eq:psi} by \(s(n)>0\) and substitute in \eqref{eq:transfer}. The two terms \(1.0208s(n)\) cancel. At \(n=10^{12}\), \eqref{eq:psi} requires \((\psi(n)-n)/\sqrt n\le5.8152\), which motivates retaining the oscillatory cancellation among zeros.
+
+\sect{Endpoint compensation and the eight windows}
+\sublead{A single window.}Take integers \(0<a\le n\le z\) with \(a<z\) and \(n\le2a\). Let \(L_*\ge\log n\) and \(d=n-a\). The cubic smoothing weight decreases from \(1\) to \(0\) on \([a,z]\). Define the weight and its sum by
+\[
+ h_{a,z}(m)=\frac{(a/m)^3-(a/z)^3}{1-(a/z)^3},\qquad
+ V(a,z)=\psi(a)+\sum_{a<m\le z}\Lambda(m)h_{a,z}(m).
+\]
+In \(\psi(n)-V(a,z)\) the terms with \(m>n\) are nonpositive. For \(a<m\le n\), the absolute derivative of \(t\mapsto(a/t)^3\) on \([a,m]\) is at most \(3/a\). Hence
+\[
+ \psi(n)-V(a,z)
+ \le \sum_{a<m\le n}\Lambda(m)\bigl(1-h_{a,z}(m)\bigr)
+ \le \frac{3}{a(1-(a/z)^3)}\sum_{a<m\le n}(m-a)\Lambda(m).
+\]
+For each integer \(a\le b<n\) we have \(n\le2b\), so the short-interval sieve bound \id{short\_sum\_log} gives \(\sum_{b<m\le n}\Lambda(m)\le(L_*/30)(3.45(n-b)+166000)\). Sum over \(b=a,\ldots,n-1\). Each \(m\in(a,n]\) is counted exactly \(m-a\) times. This proves the endpoint estimate \id{right\_selberg\_log},
+\begin{equation}
+ \psi(n)\le V(a,z)+
+ \frac{3}{a(1-(a/z)^3)}\,\frac{L_*}{30}
+ \left(3.45\,\frac{d(d+1)}2+166000d\right). \label{eq:endpoint}
+\end{equation}
+
+For \(j=0,\ldots,7\), use the shifted windows
+\[
+ e_j=3+4j,\quad c_j=(9000000/9000001)^{e_j},\quad
+ a_j=\lfloor nc_j\rfloor,\quad z_j=a_j+\lceil a_j/150000\rceil.
+\]
+Fix \(j\) and abbreviate \(c=c_j,\ a=a_j,\ z=z_j\). From \(0.999996\le c\le1\), \(n\ge10^{12}\), and \(nc-1<a\le nc\), we obtain \(a\le n\le z\), \(n\le2a\), and \(150003n\le150005a\). Since \(a/z\le150000/150001\), we have \(3/(1-(a/z)^3)\le150003\). Thus the first factor in the error term in \eqref{eq:endpoint} is at most \(150005/n\). Substituting \(d\le n(1-c)+1\) and using \(1/n\le10^{-12}\) bounds the endpoint cost by \((L_*/30)(nS(c)+D(c))\), where the two polynomials are
+\begin{align*}
+ S(c)&=150005\cdot 3.45(1-c)^2/2,\\
+ D(c)&=150005(3\cdot 3.45/2+166000)(1-c)
+           +150005(3.45+166000)/10^{12}.
+\end{align*}
+Let \(Z(a,z)\) be the real part of the zero sum, taken with multiplicities, in the explicit formula for this window (\id{normedZeroSum}). By \id{compact\_upper}, \(V(a,z)-a\le(z-a)/2-Z(a,z)\). Since \(a\le nc\) and \(z-a\le a/150000+1\), we have \((z-a)/2+a-n\le nB(c)+1/2\) with \(B(c)=c/300000+c-1\). Combining the bounds gives, for one window,
+\[
+ \psi(n)-n\le n\bigl(B(c)+L_* S(c)/30\bigr)
+     +\frac12+\frac{L_*}{30}D(c)-Z(a,z).
+\]
+
+\lead{Averaging the windows.}Take the arithmetic means of \(B(c_j)\), \(S(c_j)\) and \(D(c_j)\) over the eight windows. The lemma \id{selberg\_eight\_log} verifies upper bounds for the three means in rational arithmetic. Substitution gives \(\psi(n)-n\le nA(L_*)+J(L_*)-\frac18\sum_{j=0}^7 Z(a_j,z_j)\), where
+\[
+ A(L_*)=\frac{18055507}{12500000000000}
+       +\frac{L_*}{30}\frac{11915641}{10000000000000},\qquad
+ J(L_*)=\frac12+\frac{L_*}{30}\frac{47036333}{1000}.
+\]
+Write \(x=\log n\). For a nontrivial zero \(\rho\), the window coefficient in the smoothed explicit formula is
+\[
+ W(a,z;\rho)=
+ \frac{3\bigl(1-\exp((\rho-3)\log(z/a))\bigr)}
+ {\rho(3-\rho)(1-(a/z)^3)} .
+\]
+In \id{psi\_spectral\_log8}, RH allows us to write \(\rho_t=1/2+it\) and factor out \(\sqrt n\). The resulting kernel retains the phases of all eight windows,
+\[
+ F_n(t)=\frac18\sum_{j=0}^{7}
+  \sqrt{a_j/n}\,\exp\bigl(it\log(a_j/n)\bigr)W(a_j,z_j;\rho_t).
+\]
+Pairing conjugate zeros \(1/2\pm it\) gives the oscillatory term \(-2\Re(F_n(t)e^{itx})\) in the normalized upper bound for \(\psi\).
+
+\lead{Certified zeros and omitted multiplicities.}Put \(T=245\,000\). Sign changes of Hardy's \(Z\)-function in disjoint intervals in \((14,T]\) certify \(373\,200\) distinct positive ordinates by continuity. The first \(10\,142\) intervals come from a certified prefix. For the others, Riemann--Siegel estimates and integer rounding bounds verify the endpoint signs. The positive zero count with multiplicity is less than \(373\,216\) at \(T\), hence at most \(373\,215\). Let \(S\) consist of one chosen zero from each interval and its conjugate. For a zero \(\rho\) of multiplicity \(m_\rho\), put \(\nu_\rho=m_\rho-\mathbf1_S(\rho)\). On \(0<|\Im\rho|\le T\), the sum of the \(\nu_\rho\) is at most \(2(373\,215-373\,200)=30\). This includes extra multiplicities at selected zeros.
+
+Some of these omitted multiplicities could occur at low height. Under RH the inverse-square sum formula gives \(\sum_\rho m_\rho/|\rho|^2\le0.046191418\). The selected prefix up to height \(10\,000\) contributes at least \(0.04592488\), and the zeros with \(10\,000<|\Im\rho|\le10^9\) contribute at least \(0.00026613\). These two contributions are disjoint. Consequently,
+\[
+ \sum_{|\Im\rho|\le10\,000}\frac{\nu_\rho}{|\rho|^2}
+ \le0.046191418-0.04592488-0.00026613=0.000000408.
+\]
+The inequality \((1/r-1/5000)^2\ge0\) gives \(1/r\le1/10000+2500/r^2\) for \(r>0\). Apply it to \(r=|\rho|\) at low heights. For \(10\,000<|\Im\rho|\le T\) use \(1/|\rho|\le1/10000\) directly. We obtain
+\[
+ \sum_{0<|\Im\rho|\le T}\frac{\nu_\rho}{|\rho|}
+ \le \frac{30}{10000}+2500(0.000000408)=\frac{30}{10000}+0.00102 .
+\]
+The window bound \(|F_n(\Im\rho)|\le1.000021/|\rho|\) gives a total cost of \(1.000021(30/10000+0.00102)\) for the omitted zeros. The corresponding lemmas are \id{OmittedInverse.finite\_low}, \id{finite\_inverse} and \id{finite\_spill} in \cite{cert}.
+
+\lead{The high tail.}For the two-sided tail \(|\Im\rho|>T\), partial summation bounds the variation of the eight-window coefficient in the near range. Ordinates from \(6\,519\,000\) to \(99\,993\,000\) are then summed in blocks of length \(18\,000\). A decay estimate controls the infinite remainder. The total cost for both signs of the ordinate is at most \(2.607355\) \cite{cert}.
+
+Divide the eight-window estimate by \(\sqrt n\). By \id{psi\_of\_selected\_log8}, it suffices to prove the following inequality for every choice of one ordinate \(t_i\) in each certified interval.
+\begin{align}
+ -2\sum_{i=1}^{373200}\Re\bigl(F_n(t_i)e^{it_i x}\bigr)+2.607355
+ &+1.000021(30/10000+0.00102)+1.0208 \nonumber\\[-2pt]
+ &+J(L_*)e^{-x/2}+(A(L_*)-\kappa)e^{x/2}\le 0, \label{eq:grid}
+\end{align}
+Taking the \(t_i\) to be actual zero ordinates and rearranging gives \eqref{eq:psi}.
+
+\sect{From finitely many samples to a continuous bound}
+Let \(c_i\) and \(r_i\) denote the center and radius of the \(i\)th interval, in ordinate units. At its center use the fixed-point complex amplitude \(b_i\), called \id{primaryAmp} in the source. It includes the factor \(-2\) from conjugate pairing, uses the fixed width \(h=\log(1+1/150000)\) to approximate the window, and averages the eight phases \(\exp(-ie_jc_i/9000000)\). Form the trigonometric sum
+\[
+ T(x)=\sum_{i=1}^{373200}\Re(b_i e^{ic_i x}).
+\]
+Let \(m_i\) be an upward-rounded bound for the modulus of the eight-window mean amplitude before multiplication by \(-2\) (\id{groupedMag}). The certificate verifies three aggregate estimates for replacing \(t_i\) by \(c_i\), including the error \(\mathrm{rowError}_i\) from freezing the amplitude and rounding in fixed-point arithmetic.
+\[
+ \sum_i m_i r_i\le 0.006364521,\quad
+ \sum_i m_i r_i^2\le 0.000007988892,\quad
+ \sum_i\mathrm{rowError}_i\le 0.00012 .
+\]
+Write \(d_1,d_2,d_3\) for these three upper bounds, in order, and put
+\begin{align*}
+ Q(x,L_*)={}&(0.6+1.5x+14.4)d_1+x^2d_2+d_3
+       +1.000021(30/10000+0.00102)\\
+ &+1.0208+J(L_*)e^{-x/2}+(A(L_*)-\kappa)e^{x/2}.
+\end{align*}
+The phase estimate on each interval bounds the left-hand side of \eqref{eq:grid} by \(T(x)+Q(x,L_*)+2.607355\). Each radius is weighted by the corresponding amplitude bound before summation.
+
+\lead{The finite certificate and cubic interpolation.}Take grid spacing \(\Delta=(48/5)2^{-21}\) and nodes \(x_j=144/5+\Delta(j-256001)\). The certificate supplies \(505\,003\) real samples \(D_j\) satisfying
+\[
+ |T(x_j)-D_j|\le \eta=0.0501+4(0.0000021).
+\]
+The cells \([x_{i+1},x_{i+2}]\), \(0\le i<505\,000\), cover every \(\log n\) needed in the lower range. On each cell there are constants \(L_*\) and \(b\) such that \(L_*\ge x\) and \(b\ge Q(x,L_*)\) throughout the cell. With \((u,v,w,z)=(D_i,D_{i+1},D_{i+2},D_{i+3})\), the certificate gives
+\[
+ \max\left(v,\,w,\,\frac{-2u+15v+6w-z}{18},\,
+                   \frac{-u+6v+15w-2z}{18}\right)+b\le -2.705 .
+\]
+These four expressions are the Bernstein coefficients of the cubic interpolating polynomial on the middle cell. Its basis functions are nonnegative and sum to \(1\), so the bound holds throughout the cell. Each interior coefficient is a linear combination of samples whose absolute coefficients sum to \(4/3\). Sample error thus costs at most \(4\eta/3\). In local coordinates \(s\in[0,1]\) the four nodes are \(-1,0,1,2\), and the interpolation remainder factor is at most \(\max_{s\in[0,1]}|(s+1)s(s-1)(s-2)|/4!=3/128\). The certificate also verifies \((5/2^{21})^4\sum_i |b_i|c_i^4\le0.095621\). Thus the absolute fourth derivative of \(T(x_{i+1}+\Delta s)\) with respect to \(s\) is at most \((48/25)^4\,0.095621\). Combining the estimates bounds the left-hand side of \eqref{eq:grid} by
+\begin{equation}
+ -2.705+2.607355+\tfrac43\eta+\tfrac3{128}(48/25)^4\,0.095621
+ =-0.00037803721984<0. \label{eq:slack}
+\end{equation}
+This proves \eqref{eq:psi} and completes the lower range.
+
+\sect{Verification of the certificates and completion of the proof}
+\sublead{The finite computation.}The Lean kernel checks the accuracy of the samples and the upper bounds on the Bernstein coefficients as separate obligations. The samples are computed from the centers of the zero intervals using fixed-point amplitudes, interpolation in frequency, and a discrete Fourier transform. The chirp identity \(2kj=k^2+j^2-(k-j)^2\) converts the transform into an integer convolution. Real and imaginary components are packed in \(104\)-bit fields. Guard bits and range checks certify that unpacking recovers the componentwise results. Fixed-point rectangular enclosures bound the four Bernstein coefficients on each cell. The lemma \id{rectangleCheckQ14\_windowCover} extends the blockwise checks to all cells, and \id{assigned\_q14\_245} supplies them to the continuous interpolation bound. The node data admit compressed storage. The inequalities above specify the accuracy needed in the proof.
+
+The first, second and fourth amplitude moments, together with the mass, radius, reciprocal and drift bounds, are obtained by summing over the interval list. In the optimization baseline the \(777\) additional data blocks are grouped four at a time. Empty blocks pad the last group, giving \(195\) groups. The kernel verifies integer upper bounds group by group and adds the certified prefix. Then \id{raw245Actual} supplies seven inequalities to \id{Final245.checkedClaim}. The constants \(0.095621\) and \(0.0501\) in \eqref{eq:slack} can both be traced through this argument. The complete zero, amplitude and grid certificates and the algorithms are archived in \cite{cert}.
+
+\lead{The remaining ranges of Theorem 1.}Write \(F(x)=\log\log x+M+\kappa/\log x\). For \(10^{13}<x\le10^{15}\), the published module \cite{middle} gives \(\sum_{p<x}1/p\le F(x)\). For an integer \(10^{13}\le n<10^{15}\), take \(x\in(n,n+1)\). The left-hand side then equals \(H(n)\), so letting \(x\downarrow n\) gives \(H(n)\le F(n)\) by continuity. At \(n=10^{15}\) take \(x=n\), since this endpoint is composite. For \(10^{15}<n\le10^{19}\), \id{frozen\_of\_low\_10208} applies \id{mertens\_upper\_high\_tail} with the project theorem \id{riemannHypothesis}. The resulting estimate \(E(n)\le\kappa/\log n\) holds from \(n=22\cdot10^{12}\) onwards and covers the entire upper range. Together with the lower range this proves Theorem~1.\qed
+
+\lead{Reproducible version.}The declaration names and data layout above refer to the optimization baseline whose source SHA-256 begins with \id{2159a0da}. Its source imports two community proof modules and \id{ZetaZeroCountExplicit}. The frozen-statement check and local kernel replay in Lean 4.36.0 record the three standard axioms \id{propext}, \id{Classical.choice} and \id{Quot.sound}. The archive also contains an independent verification of the later optimization \id{2602012e} \cite{cert}. The baseline passed the local checks recorded there. A run on the project platform reached its compilation time limit.
+
+\begin{thebibliography}{9}\small
+\bibitem{buthe} J. B{\"u}the. \emph{An analytic method for bounding \(\psi(x)\)}. Math. Comp. 87 (2018), 1991--2009. \href{https://doi.org/10.1090/mcom/3264}{doi:10.1090/mcom/3264}.
+\bibitem{bfknw} S. Broadbent, A. Fiori, H. Kadiri, N. Ng and K. Wilk. \emph{Bounds for Mertens Sums}. 2026. \href{https://arxiv.org/abs/2608.01498}{arXiv:2608.01498}.
+\bibitem{cert} Ranko-sama and contributors to the Goldbach project. \emph{A Lean 4 proof of the C604 prime-reciprocal bound}. \href{https://github.com/Ranko-sama/goldbach-c604-lean-proof/tree/f325bceb706fbcf2edd5592f0912b23734302077/versions/2159a0da}{Baseline source and verification records}. \href{https://github.com/Ranko-sama/goldbach-c604-lean-proof/tree/f325bceb706fbcf2edd5592f0912b23734302077}{Archive of three versions and instructions for replay}. The source credits Crescent12138's Goldbach circle toolkit for the integer Fourier and interpolation methods.
+\bibitem{middle} Goldbach project. \emph{Explicit upper reciprocal-prime bound on \(10^{13}<x\le10^{15}\)}. \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/99902c2bc14b6f097f42b8fc63f0ecc4a78bc697/lean/Conjectures/Cuts/Task7beeddf299b6c1a134d9ee3f.lean}{Pinned module Task7beeddf2 and upper-range estimates}.
+\end{thebibliography}
+\end{document}

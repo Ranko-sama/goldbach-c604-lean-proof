@@ -9,6 +9,15 @@ $$
 
 Here $M=\gamma+\sum_{p\ \mathrm{prime}}(\log(1-1/p)+1/p)$, the Meissel–Mertens constant. [Frozen Lean statement](verification/FrozenC604.lean)
 
+## Paper · 论文
+
+**An Explicit Upper Bound for the Sum of Reciprocals of Primes.** The paper gives a short unconditional deduction from published estimates and explains the separate eight-window Lean proof. The declaration names, constants and certificate layout in the paper follow the [optimization baseline](versions/2159a0da/), whose source hash starts with `2159a0da`.
+
+| Language | Paper | LaTeX source |
+| --- | --- | --- |
+| English | [Read PDF](paper/mertens-prime-reciprocals-c604-en.pdf) | [Source](paper/mertens-prime-reciprocals-c604-en.tex) |
+| 中文 | [阅读 PDF](paper/mertens-prime-reciprocals-c604.pdf) | [源稿](paper/mertens-prime-reciprocals-c604.tex) |
+
 ## Verified versions
 
 All three versions passed full Lean compilation, verification against the frozen statement, and local kernel replay. Each proof uses exactly `propext`, `Classical.choice`, `Quot.sound`.
